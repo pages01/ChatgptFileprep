@@ -1,6 +1,6 @@
 # ChatGPT File Prepper
 
-A standalone, browser-based file preparation workspace for ChatGPT. It is also linked from [Ultimate File Suite](https://github.com/pages01/ultimatefilesuite).
+A standalone, browser-based, local-first file preparation workspace for ChatGPT, Claude, Gemini, Copilot and other AI chat tools. It does not call an AI model or AI API; selected provider and model settings only guide deterministic local packaging. It is also linked from [Ultimate File Suite](https://github.com/pages01/ultimatefilesuite).
 
 ## Live website
 
@@ -22,7 +22,7 @@ Once GitHub Pages finishes its first deployment:
 
 ## Privacy
 
-Files are read and processed in the browser session. This project has no upload endpoint and does not send source files to ChatGPT, OpenAI or a file-processing server. The optional PDF, Word, spreadsheet and ZIP libraries are downloaded from public CDNs when those features are used; file contents are not sent to those CDNs. The source-file library is session-only. Download prepared outputs before closing or refreshing the page.
+Files are read and processed in the browser session. This project has no upload endpoint and does not call an AI model or AI API. The selected provider and model are used only to choose local packaging recommendations. It does not send source files to ChatGPT, OpenAI or a file-processing server. The optional PDF, Word, spreadsheet and ZIP libraries are downloaded from public CDNs when those features are used; file contents are not sent to those CDNs. The source-file library is session-only. Download prepared outputs before closing or refreshing the page.
 
 ## GitHub Pages
 
@@ -51,3 +51,8 @@ The browser app now has destination presets for ChatGPT, Claude, Google Gemini, 
 The app produces a handoff manifest and a copyable prompt, splits extracted text using a conservative token estimate, creates count- and size-aware ZIP batches, and avoids duplicating already bundled text/code files unless the user opts in. Files remain local to the browser.
 
 Custom model names can be entered for platforms that expose a model other than the preset list. The selected model label is recorded in the manifest and handoff prompt; the token budget remains a user-editable estimate.
+
+
+## AI-free by design
+
+All core operations are deterministic browser-side processing. No model is downloaded or invoked, and no API key or account connection is required. Provider and model selections are packaging presets only. Token counts use a rough byte-to-token estimate and leave a safety margin; they cannot measure a provider's actual context usage or predict changes to account limits. Optional WebP optimization creates alternate files and never alters source files. Some expensive processing still runs on the browser's main thread; very large images and videos may use substantial device memory.
