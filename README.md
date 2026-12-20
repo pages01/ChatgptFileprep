@@ -1,0 +1,44 @@
+# ChatGPT File Prepper
+
+A standalone, browser-based file preparation workspace for ChatGPT. It is also linked from [Ultimate File Suite](https://github.com/pages01/ultimatefilesuite).
+
+## Live website
+
+Once GitHub Pages finishes its first deployment:
+
+**https://pages01.github.io/ChatgptFileprep/**
+
+## What it does
+
+- Import multiple files or whole folders using the browser file picker or drag-and-drop.
+- Select exactly which files should be prepared.
+- Build labeled image contact sheets with configurable columns, image detail, output format and file-size targets. Large sheets are split automatically.
+- Combine text and source code into readable, source-labeled text bundles.
+- Extract searchable text from PDFs, DOCX Word documents and XLSX/XLS/ODS spreadsheets.
+- Create optional video storyboards with representative frames and timestamps.
+- Keep original files beside generated versions, or omit originals for processed categories.
+- Generate a source manifest, group outputs into upload batches, download individual files, or package batches/all outputs into ZIP archives.
+- Use a dark or light theme and responsive mobile layout.
+
+## Privacy
+
+Files are read and processed in the browser session. This project has no upload endpoint and does not send source files to ChatGPT, OpenAI or a file-processing server. The optional PDF, Word, spreadsheet and ZIP libraries are downloaded from public CDNs when those features are used; file contents are not sent to those CDNs. The source-file library is session-only. Download prepared outputs before closing or refreshing the page.
+
+## GitHub Pages
+
+The repository includes a GitHub Actions workflow in `.github/workflows/pages.yml`. It builds and deploys the static site automatically when changes are pushed to `main`.
+
+If GitHub Pages is not enabled for the repository yet, open **Settings → Pages** and choose **GitHub Actions** as the build and deployment source. Then re-run the workflow from the Actions tab if needed.
+
+## Compatibility notes
+
+- Image decoding and video thumbnails depend on browser codecs and supported image formats.
+- PDF extraction works for text-based PDFs; scanned PDFs need OCR and are not OCR-processed by this app.
+- DOCX and spreadsheet extraction use optional client-side libraries loaded only when requested.
+- Legacy binary DOC and PowerPoint formats are preserved as originals but are not parsed into text.
+- The batch profile is an organizer, not a live validation of account-specific ChatGPT upload limits. Verify limits in the ChatGPT interface before uploading.
+- Very large files can use substantial browser memory. Text files over 60 MB are not merged into bundles.
+
+## Development
+
+This is a static site. No build step or package manager is required. Open `index.html` in a static web server or deploy the repository with GitHub Pages.
