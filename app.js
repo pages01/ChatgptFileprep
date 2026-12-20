@@ -23,7 +23,7 @@ function lockPrepSettings(locked){["providerProfile","planProfile","contextTarge
 function batchCap(){const suggested=profileNow().files[selectedPlan()]||100;return Math.max(1,Math.min(100,Number($("batchSize").value)||suggested));}
 function archiveCap(){return Math.max(1,Math.min(512,Number($("archiveLimit").value)||profileNow().archiveMB))*MB;}
 function formatTokens(n){return n>=1000000?(n/1000000).toFixed(n%1000000?1:0)+"M":Math.round(n/1000)+"K";}
-function saveProfilePreferences(){try{localStorage.setItem("cfp-profile",JSON.stringify({provider:$("providerProfile").value,plan:$("planProfile").value,batchSize:$("batchSize").value,archiveLimit:$("archiveLimit").value,contextTarget:$("contextTarget").value,claudeMode:$("claudeMode").value}));}catch(e){}}
+function saveProfilePreferences(){try{localStorage.setItem("cfp-profile",JSON.stringify({version:2,provider:$("providerProfile").value,plan:$("planProfile").value,batchSize:$("batchSize").value,archiveLimit:$("archiveLimit").value,contextTarget:$("contextTarget").value,claudeMode:$("claudeMode").value}));}catch(e){}}
 function updateProfileUI(resetControls){
  const p=profileNow(),plan=p.plans.find(x=>x[0]===selectedPlan())||p.plans[0];
  const suggested=p.targets[plan[0]]||32000,files=p.files[plan[0]]||8;
@@ -151,7 +151,7 @@ function wire(){
  const theme=localStorage.getItem("cfp-theme");if(theme==="light")document.body.classList.add("light");
  let savedProfile=null;try{savedProfile=JSON.parse(localStorage.getItem("cfp-profile")||"null");if(savedProfile&&providerProfiles[savedProfile.provider])$("providerProfile").value=savedProfile.provider;}catch(e){}
  updateProvider();
- if(savedProfile){const p=profileNow();if(p.plans.some(x=>x[0]===savedProfile.plan))$("planProfile").value=savedProfile.plan;$("batchSize").value=savedProfile.batchSize||$("batchSize").value;$("archiveLimit").value=savedProfile.archiveLimit||$("archiveLimit").value;$("contextTarget").value=savedProfile.contextTarget||$("contextTarget").value;$("claudeMode").value=savedProfile.claudeMode||"chat";updateProfileUI(false);}
+ if(savedProfile){const p=profileNow();if(p.plans.some(x=>x[0]===savedProfile.plan))$("planProfile").value=savedProfile.plan;if(savedProfile.version!==2){$("batchSize").value="100";$("archiveLimit").value=String(p.archiveMB);}else{$("batchSize").value=savedProfile.batchSize||$("batchSize").value;$("archiveLimit").value=savedProfile.archiveLimit||$("archiveLimit").value;}$("contextTarget").value=savedProfile.contextTarget||$("contextTarget").value;$("claudeMode").value=savedProfile.claudeMode||"chat";updateProfileUI(false);saveProfilePreferences();}
  renderLibrary();renderOutputs();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire);else wire();
