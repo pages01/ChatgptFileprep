@@ -162,7 +162,7 @@ async function copyManifest(){await copyTextToClipboard(buildManifest(),"Manifes
 function buildHandoffPrompt(){const p=profileNow(),plan=p.plans.find(x=>x[0]===selectedPlan());return "I prepared a local file bundle for "+p.name+".\nPlan profile: "+(plan?plan[1]:"Unspecified")+"\n\nPlease read the included handoff manifest first. Then inspect every attached file that is relevant to my request. Keep filenames and source paths attached to your observations, identify missing or unreadable material, and distinguish direct evidence from inference. Do not claim to have inspected a file that is not attached or readable. If the bundle has multiple parts, tell me which parts you used and what remains. Ask one focused question only if the files do not establish the task.\n\nMy task: [write what you want done here].";}
 async function copyPrompt(){await copyTextToClipboard(buildHandoffPrompt(),"AI handoff prompt copied.");}
 async function loadZip(){await loadScript("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js");if(!window.JSZip)throw new Error("ZIP library did not initialize.");return window.JSZip;}
-function archiveItemOverhead(item){return 1024+new TextEncoder().encode(item.name).length*2;}
+function archiveItemOverhead(item){return 1024+item.name.length*4;}
 async function createZipBlob(items,JSZip,omitted,partIndex){
  const zip=new JSZip();
  items.forEach(item=>zip.file(item.name,item.blob,{compression:"STORE"}));
