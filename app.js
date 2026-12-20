@@ -163,26 +163,30 @@ function buildHandoffPrompt(){const p=profileNow(),plan=p.plans.find(x=>x[0]===s
 async function copyPrompt(){await copyTextToClipboard(buildHandoffPrompt(),"AI handoff prompt copied.");}
 async function loadZip(){await loadScript("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js");if(!window.JSZip)throw new Error("ZIP library did not initialize.");return window.JSZip;}
 function archiveItemOverhead(item){return 1024+item.name.length*4;}
+function archiveSafetyMargin(){return Math.max(MB,Math.min(5*MB,Math.round(archiveCap()*.01)));}
+function manifestReserveBytes(){if(!updateIncludeManifest())return 4096;return Math.max(65536,selectedFiles().reduce((n,x)=>n+x.path.length*4+100,16384));}
 async function createZipBlob(items,JSZip,omitted,partIndex){
  const zip=new JSZip();
  items.forEach(item=>zip.file(item.name,item.blob,{compression:"STORE"}));
  if(updateIncludeManifest()){
   const startText=buildManifest(items,omitted,partIndex)+"\n\n"+buildHandoffPrompt();
-  zip.file(".ai-file-prepper/START-HERE.txt",startText,{compression:"STORE"});
+  let startName="START-HERE.txt",suffix=2;
+  while(items.some(item=>item.name.toLowerCase()===startName.toLowerCase()))startName="START-HERE-"+suffix+++".txt";
+  zip.file(startName,startText,{compression:"STORE"});
  }
  return await zip.generateAsync({type:"blob",streamFiles:true,compression:"STORE"},meta=>{
   setProgress(86+12*meta.percent/100,"Writing ZIP · "+Math.round(meta.percent)+"%");
  });
 }
 function planArchiveGroups(items){
- const includeStart=updateIncludeManifest(),limit=Math.max(1,archiveCap()-5*MB);
+ const includeStart=updateIncludeManifest(),reserve=manifestReserveBytes(),limit=Math.max(1,archiveCap()-archiveSafetyMargin());
  const entryLimit=profileNow().name==="Google Gemini"?(includeStart?9:10):Number.POSITIVE_INFINITY;
- const groups=[],sidecars=[];let current=[],estimated=includeStart?65536:4096;
+ const groups=[],sidecars=[];let current=[],estimated=reserve;
  for(const item of items){
   const next=item.blob.size+archiveItemOverhead(item);
-  if(next+(includeStart?65536:4096)>limit){sidecars.push(item);continue;}
+  if(next+reserve>limit){sidecars.push(item);continue;}
   if(current.length&&(current.length>=entryLimit||estimated+next>limit)){
-   groups.push(current);current=[];estimated=includeStart?65536:4096;
+   groups.push(current);current=[];estimated=reserve;
   }
   current.push(item);estimated+=next;
  }
@@ -193,15 +197,19 @@ async function buildArchiveParts(JSZip){
  const {eligible,omitted}=archiveEligibleOutputs();
  const planned=planArchiveGroups(eligible),parts=[];
  planned.sidecars.push(...omitted);
+ const sidecarNotes=planned.sidecars;
  for(let i=0;i<planned.groups.length;i++){
-  const group=planned.groups[i],blob=await createZipBlob(group,JSZip,omitted,i+1);
-  const limit=Math.max(1,archiveCap()-5*MB);
+  const group=planned.groups[i],blob=await createZipBlob(group,JSZip,sidecarNotes,parts.length+1);
+  const limit=Math.max(1,archiveCap()-archiveSafetyMargin());
   if(blob.size>limit){
    if(group.length===1){planned.sidecars.push(group[0]);continue;}
    const midpoint=Math.ceil(group.length/2);
    for(const retry of [group.slice(0,midpoint),group.slice(midpoint)]){
-    const retryBlob=await createZipBlob(retry,JSZip,omitted,parts.length+1);
-    if(retryBlob.size>limit)throw new Error("A ZIP part exceeded the safety limit. Lower the ZIP size in Advanced and try again.");
+    const retryBlob=await createZipBlob(retry,JSZip,sidecarNotes,parts.length+1);
+    if(retryBlob.size>limit){
+     if(retry.length===1){planned.sidecars.push(retry[0]);continue;}
+     throw new Error("A ZIP part exceeded the safety limit. Lower the ZIP size in Advanced and try again.");
+    }
     parts.push({blob:retryBlob,items:retry});
    }
    continue;
