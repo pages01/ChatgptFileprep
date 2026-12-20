@@ -2,11 +2,11 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const state={files:[],selected:new Set(),outputs:[],busy:false,toastTimer:null};
+const state={files:[],selected:new Set(),outputs:[],busy:false,toastTimer:null,lastModel:"auto"};
 const providerProfiles={
  chatgpt:{name:"ChatGPT",plans:[["free","Free"],["go","Go"],["plus","Plus"],["pro","Pro"],["business","Business"],["enterprise","Enterprise"],["edu","Edu"]],models:[["auto","Auto / current model"],["gpt6","GPT-6"],["gpt6-instant","GPT-6 Instant"],["gpt6-thinking","GPT-6 Thinking"],["gpt56","GPT-5.6"],["gpt55","GPT-5.5"],["other","Other / custom model"]],targets:{free:16000,go:24000,plus:40000,pro:64000,business:64000,enterprise:64000,edu:64000},files:{free:3,go:8,plus:10,pro:10,business:10,enterprise:10,edu:10},archiveMB:150,fileMB:512,imageMB:20,spreadsheetMB:50,docs:"https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",note:"OpenAI documents up to 512 MB per file, with separate limits for images and spreadsheets. Free uploads have a lower rate allowance. Batch size here is a packaging recommendation, not a per-message guarantee."},
  claude:{name:"Claude",plans:[["free","Free"],["pro","Pro"],["max","Max"],["ultra","Ultra"],["team","Team"],["enterprise","Enterprise"]],models:[["auto","Auto / current model"],["sonnet","Claude Sonnet"],["opus","Claude Opus"],["large","1M-context model (only if enabled)"],["other","Other / custom model"]],targets:{free:24000,pro:96000,max:120000,ultra:120000,team:96000,enterprise:96000},files:{free:18,pro:18,max:18,ultra:18,team:18,enterprise:18},archiveMB:150,fileMB:500,projectMB:30,docs:"https://support.claude.com/en/articles/8241126-upload-files-to-claude",note:"Claude chat uploads allow up to 20 files per chat and 500 MB per file. Project knowledge files have a separate 30 MB per-file limit. This preset leaves a little room below the chat file-count ceiling."},
- gemini:{name:"Google Gemini",plans:[["free","Without an AI plan"],["ai_plus","Google AI Plus"],["ai_pro","Google AI Pro"],["ai_ultra","Google AI Ultra"],["workspace","Work / school account"]],models:[["auto","Auto / current model"],["flash","Gemini Flash"],["pro","Gemini Pro"],["deepthink","Deep Think (if available)"],["other","Other / custom model"]],targets:{free:18000,ai_plus:72000,ai_pro:550000,ai_ultra:550000,workspace:18000},files:{free:10,ai_plus:10,ai_pro:10,ai_ultra:10,workspace:10},archiveMB:95,fileMB:100,videoMB:2048,docs:"https://support.google.com/gemini/answer/14903178",note:"Gemini documents up to 10 files per prompt, 100 MB for most files, and 2 GB for video. ZIP files are limited to 100 MB and cannot contain audio or video. The token target reserves room within the plan's published context window."},
+ gemini:{name:"Google Gemini",plans:[["free","Without an AI plan"],["ai_plus","Google AI Plus"],["ai_pro","Google AI Pro"],["ai_ultra","Google AI Ultra"],["workspace","Work / school account"]],models:[["auto","Auto / current model"],["flash","Gemini Flash"],["pro","Gemini Pro"],["deepthink","Deep Think (if available)"],["other","Other / custom model"]],targets:{free:18000,ai_plus:72000,ai_pro:550000,ai_ultra:550000,workspace:18000},files:{free:10,ai_plus:10,ai_pro:10,ai_ultra:10,workspace:10},archiveMB:95,fileMB:100,videoMB:2048,docs:"https://support.google.com/gemini/answer/14903178",note:"Gemini documents up to 10 files per prompt, 100 MB for most files, 2 GB for video, and 100 MB ZIP files that cannot contain audio or video. Consumer context windows are 32K without an AI plan, 128K with AI Plus, and 1M with AI Pro/Ultra; work or school limits can differ."},
  copilot:{name:"Microsoft Copilot",plans:[["free","Free"],["pro","Copilot Pro"],["m365","Microsoft 365"],["work","Work / school"]],models:[["auto","Auto / current model"],["fast","Fast model (if available)"],["reasoning","Reasoning model (if available)"],["claude","Claude model (if available)"],["other","Other / custom model"]],targets:{free:24000,pro:48000,m365:48000,work:48000},files:{free:8,pro:8,m365:8,work:8},archiveMB:100,fileMB:0,docs:"https://learn.microsoft.com/copilot/faq",note:"Microsoft documents file analysis in Copilot Chat, but limits can depend on the experience and tenant. The file grouping and size targets here are cautious organizer settings, not published Copilot caps."},
  perplexity:{name:"Perplexity",plans:[["free","Free"],["pro","Pro"],["max","Max"],["enterprise","Enterprise"]],models:[["auto","Auto / current model"],["sonar","Sonar"],["sonarpro","Sonar Pro"],["other","Other / custom model"]],targets:{free:24000,pro:48000,max:64000,enterprise:64000},files:{free:8,pro:8,max:8,enterprise:8},archiveMB:100,fileMB:0,docs:"",note:"Perplexity limits vary by product and account. This is a conservative packaging preset only; check the upload interface for current limits."},
  other:{name:"Other / custom",plans:[["standard","Standard"],["custom","Custom"]],models:[["auto","Auto / selected model"],["custom","Enter or choose another model"]],targets:{standard:32000,custom:32000},files:{standard:8,custom:8},archiveMB:100,fileMB:0,docs:"",note:"Generic packaging preset. Adjust the token target and batch size to match the model and upload interface you are actually using."}
@@ -18,7 +18,7 @@ function setOptions(select,items,preferred){const current=preferred||select.valu
 function selectedPlan(){return $("planProfile").value;}
 function selectedModel(){return $("modelProfile").value;}
 function selectedModelLabel(){const p=profileNow(),m=p.models.find(x=>x[0]===selectedModel());const custom=$("customModelName").value.trim();return (selectedModel()==="other"||selectedModel()==="custom")&&custom?custom:(m?m[1]:selectedModel());}
-function modelReserve(){const m=selectedModel();return m==="opus"||m==="deepthink"||m==="reasoning"||m==="gpt6-thinking"?.72:m==="fast"||m==="flash"||m==="gpt6-instant"?.88:1;}
+function modelReserve(){const m=selectedModel();if(["opus","deepthink","reasoning","gpt6-thinking"].includes(m))return .72;if(["fast","flash","gpt6-instant"].includes(m))return .88;return 1;}
 function targetTokens(){return Math.max(1000,Math.min(1000000,Number($("contextTarget").value)||32000))*modelReserve();}
 function smartTextLimitBytes(){const chosen=(Number($("textLimit").value)||10)*MB;const budget=Math.floor(targetTokens()*3.6*.62);return Math.max(8192,Math.min(chosen,budget));}
 function batchCap(){const suggested=profileNow().files[selectedPlan()]||8;return Math.max(1,Math.min(100,Number($("batchSize").value)||suggested));}
@@ -27,7 +27,7 @@ function formatTokens(n){return n>=1000000?(n/1000000).toFixed(n%1000000?1:0)+"M
 function saveProfilePreferences(){try{localStorage.setItem("cfp-profile",JSON.stringify({provider:$("providerProfile").value,plan:$("planProfile").value,model:$("modelProfile").value,customModelName:$("customModelName").value,batchSize:$("batchSize").value,archiveLimit:$("archiveLimit").value,contextTarget:$("contextTarget").value,claudeMode:$("claudeMode").value}));}catch(e){}}
 function updateProfileUI(resetControls){
  const p=profileNow(),plan=p.plans.find(x=>x[0]===selectedPlan())||p.plans[0],model=p.models.find(x=>x[0]===selectedModel())||p.models[0];
- const suggested=p.targets[plan[0]]||32000,files=p.files[plan[0]]||8;
+ const suggested=p.name==="Claude"&&selectedModel()==="large"?550000:(p.targets[plan[0]]||32000),files=p.files[plan[0]]||8;
  if(resetControls){$("batchSize").value=files;$("archiveLimit").value=String(p.archiveMB);$("contextTarget").value=suggested;}
  $("profileHint").innerHTML=esc(p.note)+(p.docs?' <a href="'+esc(p.docs)+'" target="_blank" rel="noopener">Official file guidance ↗</a>':"");
  $("modelHint").textContent="Text chunks target about "+formatTokens(targetTokens())+" tokens, leaving room for your prompt and response. This is an estimate, not a promise about the model's context window.";
@@ -41,10 +41,10 @@ function updateProvider(){
  const p=profileNow(),prior=selectedPlan(),priorModel=selectedModel();
  setOptions($("planProfile"),p.plans,p.plans.some(x=>x[0]===prior)?prior:p.plans[0][0]);
  setOptions($("modelProfile"),p.models,p.models.some(x=>x[0]===priorModel)?priorModel:p.models[0][0]);
- updateProfileUI(true);
+ state.lastModel=selectedModel();updateProfileUI(true);
 }
 function updatePlan(){updateProfileUI(true);}
-function updateModel(){updateProfileUI(false);}
+function updateModel(){const p=profileNow(),now=selectedModel(),prev=state.lastModel;if(p.name==="Claude"&&now==="large"&&prev!=="large")$("contextTarget").value=550000;else if(p.name==="Claude"&&prev==="large"&&now!=="large")$("contextTarget").value=p.targets[selectedPlan()]||96000;state.lastModel=now;updateProfileUI(false);}
 function providerFileWarning(item){
  const p=profileNow(),plan=selectedPlan(),e=ext(item.name),size=item.file.size;
  if(p.name==="ChatGPT"&&item.kind==="image"&&size>20*MB)return "over ChatGPT's documented 20 MB image limit";
