@@ -23,12 +23,12 @@
     <section class="hero compact-hero">
       <div class="eyebrow"><span class="eyebrow-line"></span> THE SIMPLE FILE HANDOFF</div>
       <h1>Files in. <span>AI-ready.</span></h1>
-      <p class="hero-copy">Add your files, choose the AI destination, and bundle. Smart defaults handle the rest.</p>
+      <p class="hero-copy">Add files. Pick your AI platform and plan. Press bundle.</p>
     </section>
 
     <section class="panel quick-panel" aria-label="Create an AI file bundle">
       <div class="quick-heading">
-        <div><span class="overline">01 / YOUR FILES</span><h2>Start a bundle</h2></div>
+        <div><span class="overline">01 / YOUR FILES</span><h2>Make a file bundle</h2></div>
         <span class="quick-local"><i></i> Your files stay on this device</span>
       </div>
 
@@ -36,7 +36,7 @@
         <div class="quick-file-symbol">＋</div>
         <div class="quick-file-copy">
           <b id="fileHeading">Add your files</b>
-          <small id="libraryStatus">Choose files or drop them here. You can add more at any time.</small>
+          <small id="libraryStatus">Choose files or drop them here.</small>
           <small id="librarySize" class="quick-file-size">Nothing selected yet</small>
         </div>
         <div class="quick-file-actions">
@@ -48,28 +48,28 @@
 
       <div class="quick-controls">
         <div class="profile-grid profile-grid-smart">
-          <label class="field"><span>PLAN</span><select id="planProfile"><option value="plus">Plus</option></select></label>
-          <label class="field"><span>MODEL</span><select id="modelProfile">
-            <optgroup label="ChatGPT"><option value="chatgpt:auto" selected>Auto / current model</option><option value="chatgpt:gpt6">GPT-6</option><option value="chatgpt:gpt6-instant">GPT-6 Instant</option><option value="chatgpt:gpt6-thinking">GPT-6 Thinking</option><option value="chatgpt:gpt56">GPT-5.6</option><option value="chatgpt:gpt55">GPT-5.5</option><option value="chatgpt:other">Other ChatGPT model</option></optgroup>
-            <optgroup label="Claude"><option value="claude:auto">Auto / current model</option><option value="claude:sonnet">Claude Sonnet</option><option value="claude:opus">Claude Opus</option><option value="claude:large">1M-context model (if enabled)</option><option value="claude:other">Other Claude model</option></optgroup>
-            <optgroup label="Google Gemini"><option value="gemini:auto">Auto / current model</option><option value="gemini:flash">Gemini Flash</option><option value="gemini:pro">Gemini Pro</option><option value="gemini:deepthink">Gemini Deep Think</option><option value="gemini:other">Other Gemini model</option></optgroup>
-            <optgroup label="Microsoft Copilot"><option value="copilot:auto">Auto / current model</option><option value="copilot:fast">Fast model</option><option value="copilot:reasoning">Reasoning model</option><option value="copilot:claude">Claude model (if available)</option><option value="copilot:other">Other Copilot model</option></optgroup>
-            <optgroup label="Perplexity"><option value="perplexity:auto">Auto / current model</option><option value="perplexity:sonar">Sonar</option><option value="perplexity:sonarpro">Sonar Pro</option><option value="perplexity:other">Other Perplexity model</option></optgroup>
-            <optgroup label="Other"><option value="other:auto">Auto / selected model</option><option value="other:custom">Custom model</option></optgroup>
+          <label class="field"><span>AI PLATFORM</span><select id="providerProfile">
+            <option value="chatgpt" selected>ChatGPT</option>
+            <option value="claude">Claude</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="copilot">Microsoft Copilot</option>
+            <option value="perplexity">Perplexity</option>
+            <option value="other">Other</option>
           </select></label>
+          <label class="field"><span>PLAN</span><select id="planProfile"><option value="plus">Plus</option></select></label>
         </div>
-        <button class="button primary prepare-button" id="runPrep" disabled><span class="button-symbol">✦</span> Bundle for AI <span>→</span></button>
+        <button class="button primary prepare-button" id="runPrep" disabled><span class="button-symbol">✦</span> Bundle files <span>→</span></button>
       </div>
 
       <div class="quick-summary">
-        <div><b id="prepareSelection">0 files ready</b><span id="prepareEstimate">Add files to get started.</span></div>
-        <span class="quick-summary-status">Automatic settings enabled</span>
+        <div class="summary-count"><b id="prepareSelection">0 files ready</b><span id="prepareEstimate">Add files to get started.</span></div>
+        <span class="quick-summary-status">Smart defaults on</span>
       </div>
 
       <details class="advanced">
         <summary><span><b>Advanced options</b><small>Customize file handling, quality, batching and output formats</small></span><span class="chevron">⌄</span></summary>
         <div class="advanced-content">
-          <input id="providerProfile" type="hidden" value="chatgpt">
+          <select id="modelProfile" class="internal-model-setting" aria-hidden="true" tabindex="-1"><option value="auto" selected>Automatic</option></select>
           <div class="advanced-topline">
             <div><b>Optional adjustments</b><small>Smart defaults are already selected. You can leave everything as-is.</small></div>
             <label class="button secondary small folder-picker-button" for="folderPicker">＋ Add entire folder</label>
@@ -98,7 +98,7 @@
             <label class="field"><span>MAX IMAGE SHEET SIZE</span><select id="imageLimit"><option value="8">8 MB</option><option value="12">12 MB</option><option value="19" selected>19 MB</option><option value="25">25 MB</option><option value="40">40 MB</option></select></label>
             <label class="field"><span>TEXT BUNDLE SIZE</span><select id="textLimit"><option value="2">2 MB</option><option value="5">5 MB</option><option value="10" selected>10 MB</option><option value="20">20 MB</option><option value="40">40 MB</option></select></label>
             <label class="field"><span>VIDEO FRAMES PER CLIP</span><select id="videoFrameCount"><option value="2">2 · Quick preview</option><option value="3" selected>3 · Balanced</option><option value="5">5 · Detailed</option></select></label>
-            <label class="field" id="customModelField" hidden><span>CUSTOM MODEL NAME</span><input id="customModelName" type="text" maxlength="80" placeholder="Type the exact model name"><small>Recorded in the manifest and handoff prompt.</small></label>
+            
             <label class="field advanced-check-field"><span>SOURCE DETAIL</span><label class="inline-check"><input id="keepTextOriginals" type="checkbox"><span>Also include separate text/code originals</span></label><small>Off by default to avoid duplicate content.</small></label>
           </div>
           <div class="advanced-guidance">
