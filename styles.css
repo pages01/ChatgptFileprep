@@ -248,3 +248,30 @@ body.light .quick-summary .quick-summary-status{color:#456b53}
 body.light .advanced-guidance{background:#f4f7f5}
 body.light .advanced-guidance-title{color:#20252b}
 body.light .advanced-guidance #profileHint a{color:#456b53}
+
+/* Two visible controls only: plan and a combined provider/model picker */
+.profile-grid.profile-grid-smart{grid-template-columns:minmax(0,.8fr) minmax(0,1.35fr)}
+.quick-controls .profile-grid .field:nth-child(1),.quick-controls .profile-grid .field:nth-child(2){min-width:0}
+@media(max-width:760px){
+ .profile-grid.profile-grid-smart{grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr)}
+}
+@media(max-width:420px){
+ .quick-controls{grid-template-columns:minmax(0,1fr) 104px}
+ .profile-grid.profile-grid-smart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .quick-controls .field:nth-child(1),.quick-controls .field:nth-child(2){grid-column:auto;grid-row:auto}
+ .quick-controls .prepare-button{grid-column:2;grid-row:1;align-self:end;min-height:43px;font-size:10px}
+ .profile-grid.profile-grid-smart{grid-column:1;grid-row:1}
+ .quick-controls{align-items:end}
+ .quick-controls .field select{min-height:43px;font-size:11px;padding:8px 18px 8px 7px}
+}
+@media(max-width:350px){
+ .quick-controls{grid-template-columns:1fr}
+ .profile-grid.profile-grid-smart{grid-column:1;grid-row:1}
+ .quick-controls .prepare-button{grid-column:1;grid-row:2;width:100%}
+}
+@media(max-width:760px){
+ .topbar{height:calc(60px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+}
+@media(max-width:420px){
+ .topbar{height:calc(56px + env(safe-area-inset-top))}
+}
