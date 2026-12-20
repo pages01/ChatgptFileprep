@@ -49,3 +49,5 @@ This is a static site. No build step or package manager is required. Open `index
 The browser app now has destination presets for ChatGPT, Claude, Google Gemini, Microsoft Copilot, Perplexity, and custom models. Plans and model selections adjust conservative text-packing targets and recommended batch groupings. Gemini ZIP exports omit audio/video because Gemini documents that these file types cannot be included in ZIP uploads. Claude chat and project limits are shown separately in the guidance. The profile is a local organizer, not a live account connection or upload-limit check.
 
 The app produces a handoff manifest and a copyable prompt, splits extracted text using a conservative token estimate, creates count- and size-aware ZIP batches, and avoids duplicating already bundled text/code files unless the user opts in. Files remain local to the browser.
+
+Custom model names can be entered for platforms that expose a model other than the preset list. The selected model label is recorded in the manifest and handoff prompt; the token budget remains a user-editable estimate.
