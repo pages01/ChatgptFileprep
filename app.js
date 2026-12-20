@@ -69,7 +69,7 @@ function iconKind(k){return ({image:"▧",video:"▶",audio:"♫",model:"◈",ar
 function bytes(n){if(!n)return "0 B";const u=["B","KB","MB","GB","TB"];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++;}return n.toFixed(i?1:0)+" "+u[i];}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function toast(message){const t=$("toast");t.textContent=message;t.classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>t.classList.remove("show"),2800);}
-function addFiles(list){let added=0;for(const file of Array.from(list||[])){if(!file||!file.name)continue;const path=file.webkitRelativePath||file.name;const exists=state.files.some(x=>x.path===path&&x.file.size===file.size&&x.file.lastModified===file.lastModified);if(exists)continue;const id="f"+Math.random().toString(36).slice(2)+Date.now().toString(36);const item={id,file,path,name:file.name,kind:kind(file)};state.files.push(item);state.selected.add(id);added++;}renderLibrary();if(added)toast("Added "+added+" file"+(added===1?"":"s")+" to your library.");}
+function addFiles(list){let added=0;for(const file of Array.from(list||[])){if(!file||!file.name)continue;const path=file.webkitRelativePath||file.name;const exists=state.files.some(x=>x.path===path&&x.file.size===file.size&&x.file.lastModified===file.file.lastModified);if(exists)continue;const id="f"+Math.random().toString(36).slice(2)+Date.now().toString(36);const item={id,file,path,name:file.name,kind:kind(file)};state.files.push(item);state.selected.add(id);added++;}if(added){clearArchiveDownloads();state.outputs=[];state.outputProfileKey=null;}renderLibrary();renderOutputs();if(added)toast("Added "+added+" file"+(added===1?"":"s")+" to your library.");}
 function renderLibrary(){const total=state.files.reduce((n,x)=>n+x.file.size,0),count=state.files.length;$("libraryStatus").textContent=count?count+" file"+(count===1?"":"s")+" added · tap Add files to add more":"Choose files or drop them here. You can add more at any time.";$("librarySize").textContent=count?bytes(total)+" total":"Nothing selected yet";$("fileHeading").textContent=count?"Files ready":"Add your files";$("clearLibrary").hidden=!count;updateSummary();}
 function selectedFiles(){return state.files.filter(x=>state.selected.has(x.id));}
 function updateSummary(){const chosen=selectedFiles(),images=chosen.filter(x=>x.kind==="image").length,text=chosen.filter(x=>x.kind==="text").length,videos=chosen.filter(x=>x.kind==="video").length,docs=chosen.filter(x=>x.kind==="document").length;$("imageCountHint").textContent=images+" image"+(images===1?"":"s");$("textCountHint").textContent=text+" text/code file"+(text===1?"":"s");$("videoCountHint").textContent=videos+" video"+(videos===1?"":"s");$("prepareSelection").textContent=chosen.length+" file"+(chosen.length===1?"":"s")+" ready";$("prepareEstimate").textContent=chosen.length?images+" images · "+text+" text/code · "+docs+" documents · "+videos+" videos":"Add files to get started.";$("runPrep").disabled=!chosen.length||state.busy;}
@@ -191,7 +191,8 @@ function planArchiveGroups(items){
 }
 async function buildArchiveParts(JSZip){
  const {eligible,omitted}=archiveEligibleOutputs();
- const planned=planArchiveGroups(eligible.concat(omitted)),parts=[];
+ const planned=planArchiveGroups(eligible),parts=[];
+ planned.sidecars.push(...omitted);
  for(let i=0;i<planned.groups.length;i++){
   const group=planned.groups[i],blob=await createZipBlob(group,JSZip,omitted,i+1);
   const limit=Math.max(1,archiveCap()-5*MB);
