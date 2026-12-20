@@ -239,3 +239,12 @@ body.light .quick-controls .field select,body.light .advanced-grid .field select
 body.light .advanced{background:#f9fafb}
 body.light .advanced summary b,body.light .advanced-topline b,body.light .advanced-subheading b{color:#20252b}
 body.light .quick-summary .quick-summary-status{color:#456b53}
+
+.advanced-guidance{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.018)}
+.advanced-guidance-title{font:600 10px "Space Grotesk",sans-serif;color:var(--text);margin-bottom:5px}
+.advanced-guidance p{font-size:9px;line-height:1.5;color:var(--muted);margin:4px 0}
+.advanced-guidance #profileHint a{color:#c5d5ca;text-decoration:underline;text-underline-offset:2px}
+.advanced-guidance .advanced-note{padding:7px 0 0;margin-top:7px;border-top:1px solid var(--line)}
+body.light .advanced-guidance{background:#f4f7f5}
+body.light .advanced-guidance-title{color:#20252b}
+body.light .advanced-guidance #profileHint a{color:#456b53}
