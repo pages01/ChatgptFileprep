@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const state={files:[],selected:new Set(),outputs:[],busy:false,toastTimer:null,lastModel:"auto",outputProfileKey:null};
+const state={files:[],selected:new Set(),outputs:[],archiveDownloads:[],busy:false,toastTimer:null,lastModel:"auto",outputProfileKey:null};
 const providerProfiles={
  chatgpt:{name:"ChatGPT",plans:[["free","Free"],["go","Go"],["plus","Plus"],["pro","Pro"],["business","Business"],["enterprise","Enterprise"],["edu","Edu"]],targets:{free:16000,go:24000,plus:40000,pro:64000,business:64000,enterprise:64000,edu:64000},files:{free:100,go:100,plus:100,pro:100,business:100,enterprise:100,edu:100},archiveMB:500,fileMB:512,imageMB:20,spreadsheetMB:50,docs:"https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",note:"OpenAI documents up to 512 MB per file, with separate limits for images and spreadsheets. Free uploads have a lower rate allowance. Batch size here is a packaging recommendation, not a per-message guarantee."},
  claude:{name:"Claude",plans:[["free","Free"],["pro","Pro"],["max","Max"],["ultra","Ultra"],["team","Team"],["enterprise","Enterprise"]],targets:{free:24000,pro:96000,max:120000,ultra:120000,team:96000,enterprise:96000},files:{free:100,pro:100,max:100,ultra:100,team:100,enterprise:100},archiveMB:490,fileMB:500,projectMB:30,docs:"https://support.claude.com/en/articles/8241126-upload-files-to-claude",note:"Claude chat uploads allow up to 20 files per chat and 500 MB per file. Project knowledge files have a separate 30 MB per-file limit. This preset leaves a little room below the chat file-count ceiling."},
@@ -19,7 +19,7 @@ function selectedPlan(){return $("planProfile").value;}
 function targetTokens(){return Math.max(1000,Math.min(1000000,Number($("contextTarget").value)||32000));}
 function smartTextLimitBytes(){const chosen=(Number($("textLimit").value)||10)*MB;const budget=Math.floor(targetTokens()*3.6*.62);return Math.max(8192,Math.min(chosen,budget));}
 function profileKey(){return [$("providerProfile").value,$("planProfile").value,$("contextTarget").value,$("archiveLimit").value,$("claudeMode").value].join("|");}
-function lockPrepSettings(locked){["providerProfile","planProfile","contextTarget","archiveLimit","claudeMode","bundleImages","bundleText","extractDocs","videoFrames","keepOriginals","includeManifest","keepTextOriginals","sheetColumns","tileSize","sheetFormat","imageLimit","textLimit","videoFrameCount"].forEach(id=>{if($(id))$(id).disabled=locked;});}
+function lockPrepSettings(locked){["providerProfile","planProfile","contextTarget","archiveLimit","claudeMode","bundleImages","bundleText","extractDocs","videoFrames","keepOriginals","includeManifest","sheetColumns","tileSize","sheetFormat","imageLimit","textLimit","videoFrameCount"].forEach(id=>{if($(id))$(id).disabled=locked;});}
 function archiveCap(){return Math.max(1,Math.min(512,Number($("archiveLimit").value)||profileNow().archiveMB))*MB;}
 function formatTokens(n){return n>=1000000?(n/1000000).toFixed(n%1000000?1:0)+"M":Math.round(n/1000)+"K";}
 function saveProfilePreferences(){try{localStorage.setItem("cfp-profile",JSON.stringify({version:3,provider:$("providerProfile").value,plan:$("planProfile").value,archiveLimit:$("archiveLimit").value,contextTarget:$("contextTarget").value,claudeMode:$("claudeMode").value}));}catch(e){}}
@@ -87,13 +87,12 @@ function renderOutputs(){
  if(panel)panel.hidden=!ready;
  const {eligible,omitted}=archiveEligibleOutputs();
  const total=eligible.reduce((n,x)=>n+x.blob.size,0);
- $("outputStats").innerHTML="<span><b>1</b> ZIP by default</span><span><b>"+eligible.length+"</b> bundled items</span><span><b>"+bytes(total)+"</b> before ZIP compression</span>";
+ const archiveCount=state.archiveDownloads.filter(x=>x.name.endsWith(".zip")).length;
+ $("outputStats").innerHTML="<span><b>"+(archiveCount||"Preparing")+"</b> ZIP file"+(archiveCount===1?"":"s")+"</span><span><b>"+eligible.length+"</b> bundled items</span><span><b>"+bytes(total)+"</b> before ZIP packaging</span>";
  const changed=!!state.outputProfileKey&&state.outputProfileKey!==profileKey();
- $("outputSummary").textContent=ready?(changed?"Destination settings changed. Re-bundle to apply the new upload limits.":"Everything is collected into one ZIP. It only creates extra ZIP parts when the platform limit requires it."):"Your finished bundle will appear here.";
- $("downloadZip").disabled=!eligible.length||state.busy;
- $("downloadZip").textContent="↓ Download ZIP bundle";
+ $("outputSummary").textContent=ready?(changed?"Destination settings changed. Re-bundle to apply the new upload limits.":state.archiveDownloads.length?"Your bundle is ready. Tap Save ZIP to download it.":"Preparing your ZIP bundle…"):"Your finished bundle will appear here.";
  $("clearOutputs").disabled=!ready;
- if(!ready){wrap.innerHTML='<div class="empty-outputs"><div class="empty-output-mark">✧</div><b>Nothing bundled yet</b><span>Add files, then press Bundle.</span></div>';return;}
+ if(!ready){wrap.innerHTML='<div class="empty-outputs"><div class="empty-output-mark">✧</div><b>Nothing bundled yet</b><span>Add files, then press Bundle.</span></div>';renderDownloadLinks();return;}
  const card=document.createElement("section");card.className="batch-card bundle-ready-card";
  const head=document.createElement("div");head.className="batch-head";
  const title=document.createElement("div");title.className="batch-title";
@@ -101,14 +100,32 @@ function renderOutputs(){
  const descriptions=[];
  if(images)descriptions.push(images+" combined image sheet"+(images===1?"":"s"));
  if(texts)descriptions.push(texts+" context bundle"+(texts===1?"":"s"));
- if(others)descriptions.push(others+" other supported file"+(others===1?"":"s"));
- title.innerHTML="<b>One AI handoff bundle</b><small>"+(descriptions.join(" · ")||"Prepared files")+" · "+bytes(total)+" before ZIP compression</small>";
+ if(others)descriptions.push(others+" other file"+(others===1?"":"s"));
+ title.innerHTML="<b>One AI handoff bundle</b><small>"+(descriptions.join(" · ")||"Prepared files")+" · "+bytes(total)+" before ZIP packaging</small>";
  head.appendChild(title);
  const detail=document.createElement("div");detail.className="bundle-ready-detail";
- detail.textContent="Images are combined into contact sheets. Text, code and extracted documents are merged. Successfully bundled originals are not duplicated."+(omitted.length?" Gemini ZIPs cannot contain audio/video; "+omitted.length+" such file(s) will be listed in START-HERE.txt.":"");
+ detail.textContent="Images are combined into contact sheets. Text, code and extracted documents are merged. Successfully bundled originals are not duplicated."+(omitted.length?" Gemini cannot include audio/video inside ZIPs, so "+omitted.length+" media file(s) have separate save links.":"");
  card.append(head,detail);wrap.appendChild(card);
+ renderDownloadLinks();
 }
 function makeButton(label,cls,fn){const b=document.createElement("button");b.type="button";b.className="button "+cls;b.textContent=label;b.addEventListener("click",fn);return b;}
+function clearArchiveDownloads(){
+ state.archiveDownloads.forEach(item=>{if(item.url)URL.revokeObjectURL(item.url);});
+ state.archiveDownloads=[];
+ const wrap=$("downloadLinks");if(wrap){wrap.innerHTML="";wrap.hidden=true;}
+}
+function renderDownloadLinks(){
+ const wrap=$("downloadLinks");if(!wrap)return;
+ wrap.innerHTML="";
+ state.archiveDownloads.forEach(item=>{
+  const link=document.createElement("a");
+  link.className="button primary download-link";
+  link.href=item.url;link.download=item.name;link.textContent=item.label;
+  link.setAttribute("aria-label","Save "+item.name);
+  wrap.appendChild(link);
+ });
+ wrap.hidden=!state.archiveDownloads.length;
+}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name||"prepared-file";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 async function loadScript(url){if(scriptPromises.has(url))return scriptPromises.get(url);const p=new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=url;s.async=true;s.onload=resolve;s.onerror=()=>{scriptPromises.delete(url);reject(new Error("Could not load an optional processing library. Check your connection and try again."));};document.head.appendChild(s);});scriptPromises.set(url,p);return p;}
 function canvasBlob(canvas,mime,quality){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("The browser could not encode this image.")),mime,quality));}
@@ -145,45 +162,72 @@ async function copyManifest(){await copyTextToClipboard(buildManifest(),"Manifes
 function buildHandoffPrompt(){const p=profileNow(),plan=p.plans.find(x=>x[0]===selectedPlan());return "I prepared a local file bundle for "+p.name+".\nPlan profile: "+(plan?plan[1]:"Unspecified")+"\n\nPlease read the included handoff manifest first. Then inspect every attached file that is relevant to my request. Keep filenames and source paths attached to your observations, identify missing or unreadable material, and distinguish direct evidence from inference. Do not claim to have inspected a file that is not attached or readable. If the bundle has multiple parts, tell me which parts you used and what remains. Ask one focused question only if the files do not establish the task.\n\nMy task: [write what you want done here].";}
 async function copyPrompt(){await copyTextToClipboard(buildHandoffPrompt(),"AI handoff prompt copied.");}
 async function loadZip(){await loadScript("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js");if(!window.JSZip)throw new Error("ZIP library did not initialize.");return window.JSZip;}
-async function createZipBlob(items,JSZip,omitted,partIndex,partCount){
- const zip=new JSZip();items.forEach(item=>zip.file(item.name,item.blob));
- if(updateIncludeManifest())zip.file("START-HERE.txt",buildManifest(items,omitted,partIndex)+"\n\n"+buildHandoffPrompt());
- return await zip.generateAsync({type:"blob",compression:"DEFLATE",compressionOptions:{level:5}});
+function archiveItemOverhead(item){return 1024+new TextEncoder().encode(item.name).length*2;}
+async function createZipBlob(items,JSZip,omitted,partIndex){
+ const zip=new JSZip();
+ items.forEach(item=>zip.file(item.name,item.blob,{compression:"STORE"}));
+ if(updateIncludeManifest()){
+  const startText=buildManifest(items,omitted,partIndex)+"\n\n"+buildHandoffPrompt();
+  zip.file(".ai-file-prepper/START-HERE.txt",startText,{compression:"STORE"});
+ }
+ return await zip.generateAsync({type:"blob",streamFiles:true,compression:"STORE"},meta=>{
+  setProgress(86+12*meta.percent/100,"Writing ZIP · "+Math.round(meta.percent)+"%");
+ });
+}
+function planArchiveGroups(items){
+ const includeStart=updateIncludeManifest(),limit=Math.max(1,archiveCap()-5*MB);
+ const entryLimit=profileNow().name==="Google Gemini"?(includeStart?9:10):Number.POSITIVE_INFINITY;
+ const groups=[],sidecars=[];let current=[],estimated=includeStart?65536:4096;
+ for(const item of items){
+  const next=item.blob.size+archiveItemOverhead(item);
+  if(next+(includeStart?65536:4096)>limit){sidecars.push(item);continue;}
+  if(current.length&&(current.length>=entryLimit||estimated+next>limit)){
+   groups.push(current);current=[];estimated=includeStart?65536:4096;
+  }
+  current.push(item);estimated+=next;
+ }
+ if(current.length)groups.push(current);
+ return {groups,sidecars};
 }
 async function buildArchiveParts(JSZip){
  const {eligible,omitted}=archiveEligibleOutputs();
- if(!eligible.length)throw new Error("There are no files compatible with this platform's ZIP format.");
- const limit=Math.max(1,archiveCap()-2*MB);
- const entryLimit=profileNow().name==="Google Gemini"?(updateIncludeManifest()?9:10):eligible.length;
- const parts=[];let start=0;
- while(start<eligible.length){
-  let low=1,high=Math.min(entryLimit,eligible.length-start),best=0,bestBlob=null;
-  while(low<=high){
-   const count=Math.floor((low+high)/2),candidate=eligible.slice(start,start+count);
-   const blob=await createZipBlob(candidate,JSZip,omitted,parts.length+1,Math.ceil(eligible.length/entryLimit));
-   setProgress(82+12*Math.min(1,(start+count)/eligible.length),"Checking ZIP size · "+(start+count)+" of "+eligible.length);
-   if(blob.size<=limit){best=count;bestBlob=blob;low=count+1;}else high=count-1;
+ const planned=planArchiveGroups(eligible.concat(omitted)),parts=[];
+ for(let i=0;i<planned.groups.length;i++){
+  const group=planned.groups[i],blob=await createZipBlob(group,JSZip,omitted,i+1);
+  const limit=Math.max(1,archiveCap()-5*MB);
+  if(blob.size>limit){
+   if(group.length===1){planned.sidecars.push(group[0]);continue;}
+   const midpoint=Math.ceil(group.length/2);
+   for(const retry of [group.slice(0,midpoint),group.slice(midpoint)]){
+    const retryBlob=await createZipBlob(retry,JSZip,omitted,parts.length+1);
+    if(retryBlob.size>limit)throw new Error("A ZIP part exceeded the safety limit. Lower the ZIP size in Advanced and try again.");
+    parts.push({blob:retryBlob,items:retry});
+   }
+   continue;
   }
-  if(!best)throw new Error('"'+eligible[start].name+'" is too large to fit in one ZIP part. The file itself cannot be split safely.');
-  parts.push({blob:bestBlob,items:eligible.slice(start,start+best)});start+=best;
+  parts.push({blob,items:group});
  }
- return parts;
+ return {parts,sidecars:planned.sidecars};
 }
-async function downloadAllZip(){
- if(!state.outputs.length||state.busy)return;
- const button=$("downloadZip");button.disabled=true;button.textContent="Building bundle…";
- try{
-  const JSZip=await loadZip(),parts=await buildArchiveParts(JSZip);
-  parts.forEach((part,i)=>setTimeout(()=>downloadBlob(part.blob,parts.length===1?"ai-file-prepper-bundle.zip":"ai-file-prepper-bundle-part-"+String(i+1).padStart(2,"0")+".zip"),i*350));
-  setProgress(100,parts.length===1?"One ZIP bundle is ready.":"ZIP bundle split into "+parts.length+" parts to fit the platform limit.");
-  toast(parts.length===1?"One complete ZIP bundle is ready.":"Created "+parts.length+" ZIP parts because the platform limit required it.");
- }catch(e){toast(e.message);}
- finally{button.disabled=!archiveEligibleOutputs().eligible.length;button.textContent="↓ Download ZIP bundle";}
+async function prepareArchiveDownloads(){
+ clearArchiveDownloads();
+ const JSZip=await loadZip(),{parts,sidecars}=await buildArchiveParts(JSZip);
+ parts.forEach((part,i)=>state.archiveDownloads.push({
+  name:parts.length===1?"ai-file-prepper-bundle.zip":"ai-file-prepper-bundle-part-"+String(i+1).padStart(2,"0")+".zip",
+  url:URL.createObjectURL(part.blob),
+  label:parts.length===1?"↓ Save ZIP bundle":"↓ Save ZIP part "+(i+1)+" of "+parts.length
+ }));
+ sidecars.forEach(item=>state.archiveDownloads.push({
+  name:item.name,url:URL.createObjectURL(item.blob),label:"↓ Save separately · "+item.name
+ }));
+ renderDownloadLinks();
+ return {parts:parts.length,sidecars:sidecars.length};
 }
 function makeSourceManifest(items){return ["CHATGPT FILE PREPPER · SOURCE INDEX","Files selected: "+items.length,""].concat(items.map((x,i)=>(i+1)+". "+x.path+" | "+labelKind(x.kind)+" | "+bytes(x.file.size))).join("\n");}
 function updateIncludeManifest(){return $("includeManifest").checked;}
 async function runPrep(){
  const items=selectedFiles();if(!items.length||state.busy)return;
+ clearArchiveDownloads();
  state.busy=true;lockPrepSettings(true);state.outputProfileKey=profileKey();
  $("runPrep").disabled=true;$("runPrep").innerHTML='<span class="button-symbol">◌</span> Bundling…';
  state.outputs=[];renderOutputs();setProgress(1,"Checking selected files…");
@@ -211,20 +255,31 @@ async function runPrep(){
   }
   if(doVideo&&videoItems.length){
    setProgress(60,"Creating video storyboard sheets…");
-   try{const failed=await makeVideoStoryboards(videoItems);videoItems.forEach(x=>{if(!failed.has(x.id))processed.add(x.id);});}
+   try{await makeVideoStoryboards(videoItems);}
    catch(e){issues.push("Video storyboard: "+e.message);}
+   // A storyboard is only a preview; it never replaces the source video.
   }
   if(issues.length)addOutput("preparation-notes.txt",new Blob([issues.join("\n")],{type:"text/plain;charset=utf-8"}),issues.length,"Preparation warnings and fallback details","text");
   await consolidateTextOutputs();
   const keep=$("keepOriginals").checked;
-  items.forEach(item=>{const represented=processed.has(item.id);if(keep||!represented)addOutput(item.name,item.file,1,represented?"Original source retained by request":"Original retained because no combined version was created",item.kind);});
-  setProgress(100,"Bundle preparation complete.");renderOutputs();
-  $("outputPrivacy").textContent="Your combined bundle is ready. Download the ZIP before closing this page.";
-  toast("Done — your files are combined into a handoff bundle.");
- }catch(e){setProgress(100,"Stopped: "+e.message);renderOutputs();toast("Preparation stopped: "+e.message);}
- finally{state.busy=false;lockPrepSettings(false);$("runPrep").innerHTML='<span class="button-symbol">✦</span> Bundle files <span>→</span>';updateSummary();renderOutputs();}
+  items.forEach(item=>{
+   const represented=processed.has(item.id),keepMedia=item.kind==="video"||item.kind==="audio";
+   if(keep||!represented||keepMedia)addOutput(item.name,item.file,1,represented?"Original source retained by request":"Original retained because no combined version was created",item.kind);
+  });
+  setProgress(80,"Preparing ZIP download…");renderOutputs();
+  const result=await prepareArchiveDownloads();
+  setProgress(100,result.parts===1?"ZIP ready to save.":result.parts+" ZIP parts ready to save.");
+  $("outputPrivacy").textContent="Your bundle is ready. Tap its Save link to download. Save links stay available until you clear or rebuild the bundle.";
+  toast(result.parts===1?"Your ZIP bundle is ready to save.":result.parts+" ZIP parts are ready to save.");
+ }catch(e){
+  clearArchiveDownloads();setProgress(100,"Bundle error: "+e.message);renderOutputs();toast("Bundle error: "+e.message);
+ }finally{
+  state.busy=false;lockPrepSettings(false);
+  $("runPrep").innerHTML='<span class="button-symbol">✦</span> Bundle files <span>→</span>';
+  updateSummary();renderOutputs();
+ }
 }
-function clearLibrary(){if(!state.files.length)return;state.files=[];state.selected.clear();state.outputs=[];state.outputProfileKey=null;renderLibrary();renderOutputs();setProgress(0,"Waiting for files");toast("Files cleared from this session.");}
+function clearLibrary(){if(!state.files.length)return;clearArchiveDownloads();state.files=[];state.selected.clear();state.outputs=[];state.outputProfileKey=null;renderLibrary();renderOutputs();setProgress(0,"Waiting for files");toast("Files cleared from this session.");}
 function wire(){
  $("filePicker").addEventListener("change",e=>{addFiles(e.target.files);e.target.value="";});
  $("folderPicker").addEventListener("change",e=>{addFiles(e.target.files);e.target.value="";});
@@ -236,8 +291,7 @@ function wire(){
  document.addEventListener("drop",e=>{if(e.target!==dz&&!dz.contains(e.target))e.preventDefault();});
  $("clearLibrary").onclick=clearLibrary;
  $("runPrep").onclick=runPrep;
- $("clearOutputs").onclick=()=>{state.outputs=[];state.outputProfileKey=null;renderOutputs();setProgress(0,"Waiting for files");};
- $("downloadZip").onclick=downloadAllZip;
+ $("clearOutputs").onclick=()=>{clearArchiveDownloads();state.outputs=[];state.outputProfileKey=null;renderOutputs();setProgress(0,"Waiting for files");};
  $("providerProfile").addEventListener("change",updateProvider);
  $("planProfile").addEventListener("change",updatePlan);
  $("contextTarget").addEventListener("change",()=>{const n=Math.max(1000,Math.min(1000000,Number($("contextTarget").value)||32000));$("contextTarget").value=n;updateProfileUI(false);});
@@ -245,6 +299,7 @@ function wire(){
  $("claudeMode").addEventListener("change",()=>{saveProfilePreferences();updateProfileUI(false);});
  $("themeToggle").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("cfp-theme",document.body.classList.contains("light")?"light":"dark");};
  const theme=localStorage.getItem("cfp-theme");if(theme==="light")document.body.classList.add("light");
+ loadZip().catch(()=>{});
  let savedProfile=null;try{savedProfile=JSON.parse(localStorage.getItem("cfp-profile")||"null");if(savedProfile&&providerProfiles[savedProfile.provider])$("providerProfile").value=savedProfile.provider;}catch(e){}
  updateProvider();
  if(savedProfile){const p=profileNow();if(p.plans.some(x=>x[0]===savedProfile.plan))$("planProfile").value=savedProfile.plan;if(savedProfile.version!==3){$("archiveLimit").value=String(p.archiveMB);}else{$("archiveLimit").value=savedProfile.archiveLimit||$("archiveLimit").value;}$("contextTarget").value=savedProfile.contextTarget||$("contextTarget").value;$("claudeMode").value=savedProfile.claudeMode||"chat";updateProfileUI(false);saveProfilePreferences();}
