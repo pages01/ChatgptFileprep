@@ -94,7 +94,13 @@
             <label class="field" id="customModelField" hidden><span>CUSTOM MODEL NAME</span><input id="customModelName" type="text" maxlength="80" placeholder="Type the exact model name"><small>Recorded in the manifest and handoff prompt.</small></label>
             <label class="field advanced-check-field"><span>SOURCE DETAIL</span><label class="inline-check"><input id="keepTextOriginals" type="checkbox"><span>Also include separate text/code originals</span></label><small>Off by default to avoid duplicate content.</small></label>
           </div>
-          <p class="advanced-note">Processing stays in your browser. Some document and ZIP features download small helper libraries from public CDNs only when needed. Provider limits can change, so the presets are packaging recommendations rather than live account checks.</p>
+          <div class="advanced-guidance">
+            <div class="advanced-guidance-title" id="smartRecommendationTitle">Smart bundling is ready</div>
+            <p id="smartRecommendationText">Choose a destination and the app will apply practical local packaging defaults.</p>
+            <p id="profileHint">Preset guidance only — not a live account check.</p>
+            <p id="modelHint">Text sizes are estimates, not guaranteed context-window measurements.</p>
+            <p class="advanced-note">Processing stays in your browser. Some document and ZIP features download small helper libraries from public CDNs only when needed. Provider limits can change, so the presets are packaging recommendations rather than live account checks.</p>
+          </div>
         </div>
       </details>
 
