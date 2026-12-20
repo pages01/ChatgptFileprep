@@ -21,3 +21,7 @@ body.light .smart-recommendation b{color:#20252b}
 @media(max-width:1120px){.profile-grid-smart{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.smart-recommendation{margin-left:15px;margin-right:15px}}
 @media(max-width:520px){.profile-grid-smart{grid-template-columns:1fr}}
+
+#profileHint a{color:#c5d5ca;text-decoration:underline;text-underline-offset:2px;margin-left:4px}
+body.light #profileHint a{color:#456b53}
+.field[hidden]{display:none!important}
