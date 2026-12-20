@@ -56,9 +56,13 @@
             <span class="step-pill">LOCAL PROCESSING</span>
           </div>
 
-          <div class="profile-grid">
-            <label class="field"><span>CHATGPT PLAN PROFILE</span><select id="planProfile"><option value="free">Free</option><option value="go">Go</option><option value="plus" selected>Plus</option><option value="pro">Pro</option><option value="business">Business</option><option value="enterprise">Enterprise</option><option value="edu">Edu</option><option value="custom">Custom batch size</option></select><small id="profileHint">A suggested organizer only — not a live account-limit check.</small></label>
-            <label class="field"><span>OUTPUTS PER BATCH</span><input id="batchSize" type="number" min="1" max="100" step="1" value="25"><small>Choose Custom batch size above to edit this value.</small></label>
+          <div class="profile-grid profile-grid-smart">
+            <label class="field"><span>AI PLATFORM</span><select id="providerProfile"><option value="chatgpt">ChatGPT</option><option value="claude">Claude</option><option value="gemini">Google Gemini</option><option value="copilot">Microsoft Copilot</option><option value="perplexity">Perplexity</option><option value="other">Other / custom</option></select><small>Choose where the finished bundle is going.</small></label>
+            <label class="field"><span>PLAN</span><select id="planProfile"><option value="plus">Plus</option></select><small id="profileHint">Preset guidance only — not a live account check.</small></label>
+            <label class="field"><span>MODEL</span><select id="modelProfile"><option value="auto">Auto / current model</option></select><small id="modelHint">Model selection adjusts conservative text packaging.</small></label>
+          </div>
+          <div class="smart-recommendation" id="smartRecommendation" aria-live="polite">
+            <span class="smart-recommendation-mark">✦</span><div><b id="smartRecommendationTitle">Smart bundling is ready</b><small id="smartRecommendationText">Choose a platform and plan, add files, then click Bundle for AI.</small></div>
           </div>
 
           <div class="option-grid">
@@ -66,26 +70,30 @@
             <label class="option-card"><input id="bundleText" type="checkbox" checked><span class="fake-check"></span><span class="option-copy"><b>Combine text & code</b><small>Merge source files into searchable, clearly separated text bundles.</small><em id="textCountHint">0 text files found</em></span><span class="option-icon">⌘</span></label>
             <label class="option-card"><input id="extractDocs" type="checkbox" checked><span class="fake-check"></span><span class="option-copy"><b>Extract document text</b><small>Read text from PDFs, Word documents and spreadsheets.</small><em>Optional libraries load only when needed</em></span><span class="option-icon">▤</span></label>
             <label class="option-card"><input id="videoFrames" type="checkbox"><span class="fake-check"></span><span class="option-copy"><b>Create video storyboards</b><small>Capture representative frames with filenames and timestamps.</small><em id="videoCountHint">0 videos found</em></span><span class="option-icon">▶</span></label>
-            <label class="option-card"><input id="keepOriginals" type="checkbox" checked><span class="fake-check"></span><span class="option-copy"><b>Keep original files</b><small>Include source files alongside generated, readable versions.</small><em>Recommended for a complete handoff</em></span><span class="option-icon">↗</span></label>
+            <label class="option-card"><input id="keepOriginals" type="checkbox" checked><span class="fake-check"></span><span class="option-copy"><b>Keep original files</b><small>Keep source images, documents and media with the readable versions.</small><em>Recommended for a complete handoff</em></span><span class="option-icon">↗</span></label>
             <label class="option-card"><input id="includeManifest" type="checkbox" checked><span class="fake-check"></span><span class="option-copy"><b>Add a file manifest</b><small>Create a readable index of names, sizes, types and generated outputs.</small><em>Helpful when a project has many files</em></span><span class="option-icon">☷</span></label>
           </div>
 
-          <details class="advanced" open>
+          <details class="advanced">
             <summary><span><b>Fine-tune the output</b><small>Image quality, file-size targets and text splitting</small></span><span class="chevron">⌄</span></summary>
             <div class="advanced-grid">
+              <label class="field"><span>FILES PER BATCH</span><input id="batchSize" type="number" min="1" max="100" step="1" value="10"><small>Suggested attachment grouping; not a guaranteed platform cap.</small></label>
+              <label class="field"><span>TEXT BUNDLE TARGET (TOKENS)</span><input id="contextTarget" type="number" min="1000" max="1000000" step="1000" value="32000"><small>Conservative packaging target, not a verified context window.</small></label>
+              <label class="field"><span>MAX ZIP BATCH SIZE</span><select id="archiveLimit"><option value="25">25 MB</option><option value="50">50 MB</option><option value="95">95 MB</option><option value="150" selected>150 MB</option><option value="250">250 MB</option><option value="400">400 MB</option></select></label>
               <label class="field"><span>IMAGE SHEET COLUMNS</span><select id="sheetColumns"><option value="1">1 · Large</option><option value="2" selected>2 · Balanced</option><option value="3">3 · Compact</option><option value="4">4 · Dense</option></select></label>
               <label class="field"><span>IMAGE TILE SIZE</span><select id="tileSize"><option value="900">900 px</option><option value="1200" selected>1,200 px</option><option value="1600">1,600 px</option><option value="1800">1,800 px</option></select></label>
               <label class="field"><span>IMAGE SHEET FORMAT</span><select id="sheetFormat"><option value="png">PNG · lossless</option><option value="jpeg">JPEG · smaller</option></select></label>
               <label class="field"><span>MAX IMAGE SHEET SIZE</span><select id="imageLimit"><option value="8">8 MB</option><option value="12">12 MB</option><option value="19" selected>19 MB</option><option value="25">25 MB</option><option value="40">40 MB</option></select></label>
               <label class="field"><span>TEXT BUNDLE SIZE</span><select id="textLimit"><option value="2">2 MB</option><option value="5">5 MB</option><option value="10" selected>10 MB</option><option value="20">20 MB</option><option value="40">40 MB</option></select></label>
               <label class="field"><span>VIDEO FRAMES PER CLIP</span><select id="videoFrameCount"><option value="2">2 · Quick preview</option><option value="3" selected>3 · Balanced</option><option value="5">5 · Detailed</option></select></label>
+              <label class="field advanced-check-field"><span>SOURCE DETAIL</span><label class="inline-check"><input id="keepTextOriginals" type="checkbox"><span>Also include separate text/code originals</span></label><small>Off by default to avoid uploading the same text twice.</small></label>
             </div>
             <p class="advanced-note">Large image sheets may be split automatically to stay under the selected size target. Document extraction uses optional browser libraries downloaded from public CDNs on demand. Some formats depend on browser compatibility.</p>
           </details>
 
           <div class="prepare-footer">
             <div class="prepare-copy"><b id="prepareSelection">0 files ready</b><span id="prepareEstimate">Add files to see the preparation summary.</span></div>
-            <button class="button primary prepare-button" id="runPrep" disabled><span class="button-symbol">✦</span> Prepare files <span>→</span></button>
+            <button class="button primary prepare-button" id="runPrep" disabled><span class="button-symbol">✦</span> Bundle for AI <span>→</span></button>
           </div>
           <div class="progress-wrap" id="progressWrap" aria-live="polite"><div class="progress-head"><span id="progressStatus">Waiting for files</span><b id="progressPercent">0%</b></div><div class="progress-track"><i id="progressBar"></i></div></div>
         </section>
@@ -93,7 +101,7 @@
         <section class="panel output-panel">
           <div class="panel-heading output-panel-heading">
             <div><span class="overline">03 / READY TO UPLOAD</span><h2>Prepared outputs</h2><p class="panel-subtitle" id="outputSummary">Your finished files will be organized here.</p></div>
-            <div class="output-tools"><button class="button secondary small" id="copyManifest" disabled>Copy manifest</button><button class="button secondary small" id="downloadZip" disabled>↓ Download all ZIP</button></div>
+            <div class="output-tools"><button class="button secondary small" id="copyPrompt" disabled>Copy AI prompt</button><button class="button secondary small" id="copyManifest" disabled>Copy manifest</button><button class="button secondary small" id="downloadZip" disabled>↓ Download all ZIP</button></div>
           </div>
           <div class="output-stats" id="outputStats"><span><b>0</b> outputs</span><span><b>0 B</b> total size</span><span><b>0</b> upload batches</span></div>
           <div id="prepOutputs" class="output-list"><div class="empty-outputs"><div class="empty-output-mark">✧</div><b>Nothing prepared yet</b><span>Add files, choose your settings, then run preparation.</span></div></div>
