@@ -48,9 +48,15 @@
 
       <div class="quick-controls">
         <div class="profile-grid profile-grid-smart">
-          <label class="field"><span>PLATFORM</span><select id="providerProfile"><option value="chatgpt">ChatGPT</option><option value="claude">Claude</option><option value="gemini">Google Gemini</option><option value="copilot">Microsoft Copilot</option><option value="perplexity">Perplexity</option><option value="other">Other / custom</option></select></label>
           <label class="field"><span>PLAN</span><select id="planProfile"><option value="plus">Plus</option></select></label>
-          <label class="field"><span>MODEL</span><select id="modelProfile"><option value="auto">Auto / current model</option></select></label>
+          <label class="field"><span>MODEL</span><select id="modelProfile">
+            <optgroup label="ChatGPT"><option value="chatgpt:auto" selected>Auto / current model</option><option value="chatgpt:gpt6">GPT-6</option><option value="chatgpt:gpt6-instant">GPT-6 Instant</option><option value="chatgpt:gpt6-thinking">GPT-6 Thinking</option><option value="chatgpt:gpt56">GPT-5.6</option><option value="chatgpt:gpt55">GPT-5.5</option><option value="chatgpt:other">Other ChatGPT model</option></optgroup>
+            <optgroup label="Claude"><option value="claude:auto">Auto / current model</option><option value="claude:sonnet">Claude Sonnet</option><option value="claude:opus">Claude Opus</option><option value="claude:large">1M-context model (if enabled)</option><option value="claude:other">Other Claude model</option></optgroup>
+            <optgroup label="Google Gemini"><option value="gemini:auto">Auto / current model</option><option value="gemini:flash">Gemini Flash</option><option value="gemini:pro">Gemini Pro</option><option value="gemini:deepthink">Gemini Deep Think</option><option value="gemini:other">Other Gemini model</option></optgroup>
+            <optgroup label="Microsoft Copilot"><option value="copilot:auto">Auto / current model</option><option value="copilot:fast">Fast model</option><option value="copilot:reasoning">Reasoning model</option><option value="copilot:claude">Claude model (if available)</option><option value="copilot:other">Other Copilot model</option></optgroup>
+            <optgroup label="Perplexity"><option value="perplexity:auto">Auto / current model</option><option value="perplexity:sonar">Sonar</option><option value="perplexity:sonarpro">Sonar Pro</option><option value="perplexity:other">Other Perplexity model</option></optgroup>
+            <optgroup label="Other"><option value="other:auto">Auto / selected model</option><option value="other:custom">Custom model</option></optgroup>
+          </select></label>
         </div>
         <button class="button primary prepare-button" id="runPrep" disabled><span class="button-symbol">✦</span> Bundle for AI <span>→</span></button>
       </div>
@@ -63,6 +69,7 @@
       <details class="advanced">
         <summary><span><b>Advanced options</b><small>Customize file handling, quality, batching and output formats</small></span><span class="chevron">⌄</span></summary>
         <div class="advanced-content">
+          <input id="providerProfile" type="hidden" value="chatgpt">
           <div class="advanced-topline">
             <div><b>Optional adjustments</b><small>Smart defaults are already selected. You can leave everything as-is.</small></div>
             <label class="button secondary small folder-picker-button" for="folderPicker">＋ Add entire folder</label>
