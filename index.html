@@ -81,17 +81,16 @@
             <label class="option-card"><input id="bundleText" type="checkbox" checked><span class="fake-check"></span><span class="option-copy"><b>Combine text &amp; code</b><small>Merge files into organized, searchable text bundles.</small><em id="textCountHint">0 text files</em></span><span class="option-icon">⌘</span></label>
             <label class="option-card"><input id="extractDocs" type="checkbox" checked><span class="fake-check"></span><span class="option-copy"><b>Extract document text</b><small>Read PDFs, Word documents and spreadsheets.</small><em>Originals stay unchanged</em></span><span class="option-icon">▤</span></label>
             <label class="option-card"><input id="videoFrames" type="checkbox"><span class="fake-check"></span><span class="option-copy"><b>Create video storyboards</b><small>Capture useful frames with timestamps.</small><em id="videoCountHint">0 videos</em></span><span class="option-icon">▶</span></label>
-            <label class="option-card"><input id="keepOriginals" type="checkbox" checked><span class="fake-check"></span><span class="option-copy"><b>Keep original files</b><small>Include source files beside generated versions.</small><em>Recommended</em></span><span class="option-icon">↗</span></label>
+            <label class="option-card"><input id="keepOriginals" type="checkbox"><span class="fake-check"></span><span class="option-copy"><b>Keep original files</b><small>Include source files beside generated versions.</small><em>Recommended</em></span><span class="option-icon">↗</span></label>
             <label class="option-card"><input id="includeManifest" type="checkbox" checked><span class="fake-check"></span><span class="option-copy"><b>Add a file manifest</b><small>List source names, sizes, types and outputs.</small><em>Helpful for larger projects</em></span><span class="option-icon">☷</span></label>
           </div>
 
           <div class="advanced-subheading"><b>Fine-tune output</b><small>Most people can leave these settings on automatic.</small></div>
           <div class="advanced-grid">
-            <label class="field"><span>FILES PER BATCH</span><input id="batchSize" type="number" min="1" max="100" step="1" value="100"><small>Maximum files per ZIP. Automatic mode uses the full upload-size budget first.</small></label>
             <label class="field"><span>TEXT BUNDLE TARGET (TOKENS)</span><input id="contextTarget" type="number" min="1000" max="1000000" step="1000" value="32000"><small>Estimated packaging target, not a verified context window.</small></label>
             <label class="field"><span>MAX ZIP BATCH SIZE</span><select id="archiveLimit"><option value="25">25 MB</option><option value="50">50 MB</option><option value="95">95 MB</option><option value="100">100 MB</option><option value="150">150 MB</option><option value="250">250 MB</option><option value="400">400 MB</option><option value="490">490 MB</option><option value="500" selected>500 MB</option></select></label>
             <label class="field" id="claudeModeField" hidden><span>CLAUDE DESTINATION</span><select id="claudeMode"><option value="chat">Chat attachment</option><option value="project">Project knowledge</option></select><small>Project knowledge has a separate per-file size limit.</small></label>
-            <div class="field"><span>IMAGE OPTIMIZATION</span><label class="inline-check"><input id="optimizeImages" type="checkbox"><span>Make smaller WebP copies of oversized images</span></label><small>Optional lossy copies; originals never change.</small></div>
+            
             <label class="field"><span>IMAGE SHEET COLUMNS</span><select id="sheetColumns"><option value="1">1 · Large</option><option value="2" selected>2 · Balanced</option><option value="3">3 · Compact</option><option value="4">4 · Dense</option></select></label>
             <label class="field"><span>IMAGE TILE SIZE</span><select id="tileSize"><option value="900">900 px</option><option value="1200" selected>1,200 px</option><option value="1600">1,600 px</option><option value="1800">1,800 px</option></select></label>
             <label class="field"><span>IMAGE SHEET FORMAT</span><select id="sheetFormat"><option value="png">PNG · lossless</option><option value="jpeg">JPEG · smaller</option></select></label>
@@ -117,7 +116,7 @@
     <section class="panel output-panel" hidden>
       <div class="panel-heading output-panel-heading">
         <div><span class="overline">02 / READY TO UPLOAD</span><h2>Your bundle</h2><p class="panel-subtitle" id="outputSummary">Your finished files will be organized here.</p></div>
-        <div class="output-tools"><button class="button secondary small" id="copyPrompt" disabled>Copy AI prompt</button><button class="button secondary small" id="copyManifest" disabled>Copy manifest</button><button class="button secondary small" id="downloadZip" disabled>↓ Download all ZIP</button></div>
+        <div class="output-tools"><button class="button secondary small" id="downloadZip" disabled>↓ Download ZIP bundle</button></div>
       </div>
       <div class="output-stats" id="outputStats"><span><b>0</b> outputs</span><span><b>0 B</b> total size</span><span><b>0</b> upload batches</span></div>
       <div id="prepOutputs" class="output-list"><div class="empty-outputs"><div class="empty-output-mark">✧</div><b>Nothing prepared yet</b><span>Add files, then bundle for AI.</span></div></div>
