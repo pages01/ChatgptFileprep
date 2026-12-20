@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=single-bundle-contact-sheets-4">
+  <link rel="stylesheet" href="styles.css?v=fast-native-download-links-5">
 </head>
 <body>
   <header class="topbar">
@@ -98,7 +98,7 @@
             <label class="field"><span>TEXT BUNDLE SIZE</span><select id="textLimit"><option value="2">2 MB</option><option value="5">5 MB</option><option value="10" selected>10 MB</option><option value="20">20 MB</option><option value="40">40 MB</option></select></label>
             <label class="field"><span>VIDEO FRAMES PER CLIP</span><select id="videoFrameCount"><option value="2">2 · Quick preview</option><option value="3" selected>3 · Balanced</option><option value="5">5 · Detailed</option></select></label>
             
-            <div class="field advanced-check-field"><span>SOURCE DETAIL</span><label class="inline-check"><input id="keepTextOriginals" type="checkbox"><span>Also include separate text/code originals</span></label><small>Off by default to avoid duplicate content.</small></div>
+            
           </div>
           <div class="advanced-guidance">
             <div class="advanced-guidance-title" id="smartRecommendationTitle">Smart bundling is ready</div>
@@ -116,7 +116,7 @@
     <section class="panel output-panel" hidden>
       <div class="panel-heading output-panel-heading">
         <div><span class="overline">02 / READY TO UPLOAD</span><h2>Your bundle</h2><p class="panel-subtitle" id="outputSummary">Your finished files will be organized here.</p></div>
-        <div class="output-tools"><button class="button secondary small" id="downloadZip" disabled>↓ Download ZIP bundle</button></div>
+        <div class="output-tools"><div class="download-links" id="downloadLinks" hidden></div></div>
       </div>
       <div class="output-stats" id="outputStats"><span><b>0</b> outputs</span><span><b>0 B</b> total size</span><span><b>0</b> upload batches</span></div>
       <div id="prepOutputs" class="output-list"><div class="empty-outputs"><div class="empty-output-mark">✧</div><b>Nothing prepared yet</b><span>Add files, then bundle for AI.</span></div></div>
@@ -130,6 +130,6 @@
     <footer class="footer"><span>AI FILE PREPPER</span><span>Local-first · No sign-in · No file uploads</span><a href="https://github.com/pages01/ultimatefilesuite" target="_blank" rel="noopener">Part of Ultimate File Suite ↗</a></footer>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=single-bundle-contact-sheets-4"></script>
+  <script src="app.js?v=fast-native-download-links-5"></script>
 </body>
 </html>
