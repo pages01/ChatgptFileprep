@@ -1,0 +1,12 @@
+{
+  "name": "ChatGPT File Prepper",
+  "short_name": "File Prepper",
+  "description": "Prepare files for ChatGPT locally in your browser.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#08090b",
+  "theme_color": "#08090b",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
