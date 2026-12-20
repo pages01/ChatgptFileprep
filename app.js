@@ -16,7 +16,7 @@ function profileNow(){return providerProfiles[$("providerProfile").value]||provi
 function optionMarkup(items,selected){return items.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===selected?" selected":"")+'>'+esc(x[1])+'</option>').join("");}
 function setOptions(select,items,preferred){const current=preferred||select.value;select.innerHTML=optionMarkup(items,current);if(!items.some(x=>x[0]===current))select.value=items[0][0];}
 function selectedPlan(){return $("planProfile").value;}
-function selectedModel(){return $("modelProfile").value;}
+function selectedModel(){const value=$("modelProfile").value;return value.includes(":")?value.slice(value.indexOf(":")+1):value;}
 function selectedModelLabel(){const p=profileNow(),m=p.models.find(x=>x[0]===selectedModel());const custom=$("customModelName").value.trim();return (selectedModel()==="other"||selectedModel()==="custom")&&custom?custom:(m?m[1]:selectedModel());}
 function modelReserve(){const m=selectedModel();if(["opus","deepthink","reasoning","gpt6-thinking"].includes(m))return .72;if(["fast","flash","gpt6-instant"].includes(m))return .88;return 1;}
 function targetTokens(){return Math.max(1000,Math.min(1000000,Number($("contextTarget").value)||32000))*modelReserve();}
@@ -40,13 +40,20 @@ function updateProfileUI(resetControls){
  saveProfilePreferences();renderOutputs();
 }
 function updateProvider(){
- const p=profileNow(),prior=selectedPlan(),priorModel=selectedModel();
+ const p=profileNow(),prior=selectedPlan();
  setOptions($("planProfile"),p.plans,p.plans.some(x=>x[0]===prior)?prior:p.plans[0][0]);
- setOptions($("modelProfile"),p.models,p.models.some(x=>x[0]===priorModel)?priorModel:p.models[0][0]);
  state.lastModel=selectedModel();updateProfileUI(true);
 }
 function updatePlan(){updateProfileUI(true);}
-function updateModel(){const p=profileNow(),now=selectedModel(),prev=state.lastModel;if(p.name==="Claude"&&now==="large"&&prev!=="large")$("contextTarget").value=550000;else if(p.name==="Claude"&&prev==="large"&&now!=="large")$("contextTarget").value=p.targets[selectedPlan()]||96000;state.lastModel=now;updateProfileUI(false);}
+function updateModel(){
+ const value=$("modelProfile").value,split=value.indexOf(":"),nextProvider=split>0?value.slice(0,split):"chatgpt",now=split>0?value.slice(split+1):value,previousProvider=$("providerProfile").value,prev=state.lastModel;
+ if(providerProfiles[nextProvider])$("providerProfile").value=nextProvider;
+ const p=profileNow(),prior=selectedPlan();
+ setOptions($("planProfile"),p.plans,p.plans.some(x=>x[0]===prior)?prior:p.plans[0][0]);
+ if(p.name==="Claude"&&now==="large"&&prev!=="large")$("contextTarget").value=550000;
+ else if(p.name==="Claude"&&prev==="large"&&now!=="large")$("contextTarget").value=p.targets[selectedPlan()]||96000;
+ state.lastModel=now;updateProfileUI(previousProvider!==nextProvider);
+}
 function providerFileWarning(item){
  const p=profileNow(),plan=selectedPlan(),e=ext(item.name),size=item.file.size;
  if(p.name==="ChatGPT"&&item.kind==="image"&&size>20*MB)return "over ChatGPT's documented 20 MB image limit";
@@ -147,7 +154,6 @@ function wire(){
  $("downloadZip").onclick=downloadAllZip;
  $("copyManifest").onclick=copyManifest;
  $("copyPrompt").onclick=copyPrompt;
- $("providerProfile").addEventListener("change",updateProvider);
  $("planProfile").addEventListener("change",updatePlan);
  $("modelProfile").addEventListener("change",updateModel);
  $("customModelName").addEventListener("input",()=>updateProfileUI(false));
@@ -157,9 +163,10 @@ function wire(){
  $("batchSize").addEventListener("change",()=>{if(Number($("batchSize").value)<1)$("batchSize").value=1;if(Number($("batchSize").value)>100)$("batchSize").value=100;saveProfilePreferences();renderOutputs();});
  $("themeToggle").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("cfp-theme",document.body.classList.contains("light")?"light":"dark");};
  const theme=localStorage.getItem("cfp-theme");if(theme==="light")document.body.classList.add("light");
- let savedProfile=null;try{savedProfile=JSON.parse(localStorage.getItem("cfp-profile")||"null");if(savedProfile&&providerProfiles[savedProfile.provider])$("providerProfile").value=savedProfile.provider;}catch(e){}
+ let savedProfile=null;try{savedProfile=JSON.parse(localStorage.getItem("cfp-profile")||"null");if(savedProfile){const legacyProvider=savedProfile.provider||"chatgpt",legacyModel=String(savedProfile.model||"auto"),combined=legacyModel.includes(":")?legacyModel:legacyProvider+":"+legacyModel;if(providerProfiles[legacyProvider])$("providerProfile").value=legacyProvider;if([...$("modelProfile").options].some(x=>x.value===combined))$("modelProfile").value=combined;}}catch(e){}
+ const modelValue=$("modelProfile").value,modelProvider=modelValue.includes(":")?modelValue.slice(0,modelValue.indexOf(":")):"chatgpt";if(providerProfiles[modelProvider])$("providerProfile").value=modelProvider;
  updateProvider();
- if(savedProfile){const p=profileNow();if(p.plans.some(x=>x[0]===savedProfile.plan))$("planProfile").value=savedProfile.plan;if(p.models.some(x=>x[0]===savedProfile.model))$("modelProfile").value=savedProfile.model;$("batchSize").value=savedProfile.batchSize||$("batchSize").value;$("archiveLimit").value=savedProfile.archiveLimit||$("archiveLimit").value;$("contextTarget").value=savedProfile.contextTarget||$("contextTarget").value;$("claudeMode").value=savedProfile.claudeMode||"chat";$("customModelName").value=savedProfile.customModelName||"";state.lastModel=selectedModel();updateProfileUI(false);}
+ if(savedProfile){const p=profileNow();if(p.plans.some(x=>x[0]===savedProfile.plan))$("planProfile").value=savedProfile.plan;$("batchSize").value=savedProfile.batchSize||$("batchSize").value;$("archiveLimit").value=savedProfile.archiveLimit||$("archiveLimit").value;$("contextTarget").value=savedProfile.contextTarget||$("contextTarget").value;$("claudeMode").value=savedProfile.claudeMode||"chat";$("customModelName").value=savedProfile.customModelName||"";state.lastModel=selectedModel();updateProfileUI(false);}
  renderLibrary();renderOutputs();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire);else wire();
