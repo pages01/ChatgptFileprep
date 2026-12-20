@@ -56,3 +56,8 @@ Custom model names can be entered for platforms that expose a model other than t
 ## AI-free by design
 
 All core operations are deterministic browser-side processing. No model is downloaded or invoked, and no API key or account connection is required. Provider and model selections are packaging presets only. Token counts use a rough byte-to-token estimate and leave a safety margin; they cannot measure a provider's actual context usage or predict changes to account limits. Optional WebP optimization creates alternate files and never alters source files. Some expensive processing still runs on the browser's main thread; very large images and videos may use substantial device memory.
+
+
+## Simple platform-first workflow
+
+Choose the AI platform (ChatGPT, Claude, Google Gemini, Microsoft Copilot, Perplexity, or Other) and its plan. The app uses automatic/current-model assumptions; selecting an exact model is not required for file preparation. Plan and platform presets adjust conservative text packaging, size warnings, and output grouping.
